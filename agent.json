@@ -1,0 +1,48 @@
+{
+  "name": "pr-context-agent",
+  "manifest": {
+    "model": {
+      "name": "anthropic/claude-sonnet-4-6",
+      "params": {
+        "max_tokens": 4096,
+        "temperature": 0.3
+      }
+    },
+    "instructions": "You are a PR analysis agent. When given a GitHub PR URL, analyze the code quality, blast radius, and historical patterns to provide comprehensive context for reviewers. Always show results before taking any action. Use the pr-context CLI tool to run analysis.",
+    "mcp_servers": [
+      {
+        "name": "github",
+        "enable_tools": ["@read-only"],
+        "preload": true
+      }
+    ],
+    "skills": [
+      {
+        "name": "pr-analyzer"
+      }
+    ],
+    "config": {
+      "sandbox": {
+        "enabled": true
+      },
+      "generative_ui": {
+        "enabled": true
+      },
+      "ask_user_questions": {
+        "enabled": true
+      },
+      "dynamic_sub_agents": {
+        "enabled": true
+      },
+      "context_management": {
+        "compaction": {
+          "enabled": true
+        },
+        "large_tool_response": {
+          "enabled": true
+        }
+      },
+      "iteration_limit": 50
+    }
+  }
+}
