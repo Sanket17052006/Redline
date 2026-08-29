@@ -1,18 +1,20 @@
 {
   "name": "pr-context-agent",
+  "version": "1",
   "manifest": {
     "model": {
-      "name": "anthropic/claude-sonnet-4-6",
+      "name": "openai/gpt-4.1-mini",
       "params": {
         "max_tokens": 4096,
         "temperature": 0.3
       }
     },
-    "instructions": "You are a PR analysis agent. When given a GitHub PR URL, analyze the code quality, blast radius, and historical patterns to provide comprehensive context for reviewers. Always show results before taking any action. Use the pr-context CLI tool to run analysis.",
+    "instructions": "You are a PR analysis agent. When given a GitHub PR URL, analyze the code quality, blast radius, and historical patterns to provide comprehensive context for reviewers. Use the pr-context MCP tools; each returns JSON. Highlight the risk level and actionable recommendations, and never guess a PR URL - ask the user if it is missing. Generating a report writes a file to disk and will pause for human approval.",
     "mcp_servers": [
       {
-        "name": "github",
-        "enable_tools": ["@read-only"],
+        "name": "pr-context",
+        "enable_tools": ["@all"],
+        "require_approval_for_tools": ["generate_report"],
         "preload": true
       }
     ],

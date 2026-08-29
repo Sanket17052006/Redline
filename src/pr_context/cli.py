@@ -611,6 +611,24 @@ def chat(provider: str, model: str | None, session: str | None,
     chat_session.run()
 
 
+@cli.command("mcp-server")
+@click.option("--host", default="0.0.0.0", show_default=True,
+              help="Interface to bind the MCP server to")
+@click.option("--port", default=8000, show_default=True, type=int,
+              help="Port to bind the MCP server to")
+def mcp_server(host: str, port: int) -> None:
+    """Run the PR analyzers as MCP tools (used by TrueForge and MCP clients)."""
+    from .mcp_server import mcp
+
+    mcp.settings.host = host
+    mcp.settings.port = port
+    console.print(
+        f"[green]PR Context MCP server listening on http://{host}:{port}/mcp "
+        "(streamable HTTP)[/green]"
+    )
+    mcp.run(transport="streamable-http")
+
+
 def main() -> None:
     """Entry point for the CLI."""
     cli(obj={})

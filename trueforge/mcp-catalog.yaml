@@ -1,0 +1,16 @@
+# PR Context Agent — custom MCP catalog entry for TrueForge.
+#
+# Start the PR Context MCP server first:
+#   pr-context mcp-server --host 0.0.0.0 --port 8000
+#
+# Then point TrueForge at this catalog so the server shows up under
+# Settings -> Connectors:
+#   MCP_CATALOG_PATH=/absolute/path/to/trueforge/mcp-catalog.yaml npx @truefoundry/trueforge
+#
+# (You can also skip the file and register it by hand: Settings -> Connectors ->
+# Add MCP Server -> url http://127.0.0.1:8000/mcp.)
+mcp_servers:
+  - type: remote
+    name: pr-context
+    url: http://127.0.0.1:8000/mcp
+    description: PR Context Agent - analyze GitHub pull requests (code quality, blast radius, history) and generate reports.

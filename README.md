@@ -20,6 +20,9 @@ with the **free Groq API tier** — no paid Anthropic credits needed.
   "What's the blast radius?"
 - 🛠️ **Agentic tool calling** — the LLM decides which analyzer to invoke and
   iterates (multi-turn tool loops) until it can answer your question
+- 🧩 **TrueForge-ready** — the analyzers are exposed as an **MCP server**
+  (streamable HTTP) with a ready-made TrueForge agent manifest (`agent.json`);
+  `generate_report` is annotated destructive and pauses for human approval
 - 🔌 **Pluggable LLM providers** — Anthropic Claude *or* Groq (free tier, no
   billing setup) behind one interface; swap with `--provider groq`
 - 📊 **Three analyzers** — code quality (complexity, smells, bugs), blast radius
@@ -61,6 +64,63 @@ You: Generate a markdown report
 
 Works on public and private repos. Add `-t <token>` or set `GITHUB_TOKEN` for
 private repos / higher GitHub rate limits (anonymous is capped at 60 req/hr).
+
+## Running on TrueForge (the Agent Harness)
+
+PR Context Agent exposes its analyzers as an **MCP server**, so any MCP-compatible
+agent harness — including [TrueForge](https://trueforge.dev), the harness this
+project is built for — can drive them. The harness runs the agent loop, reaches
+the tools over MCP, sandboxes code execution, and pauses for human approval
+before `generate_report` writes a file.
+
+```
+┌──────────────┐  MCP (streamable HTTP)   ┌─────────────────────────────┐
+│  TrueForge   │ ───────────────────────▶ │  pr-context mcp-server      │
+│  agent loop  │  list_tools / call_tool  │  analyze_pr                 │
+│ approval     │ ◀─────────────────────── │  get_code_quality           │
+│ sandbox      │                          │  get_blast_radius           │
+│ sessions     │                          │  get_historical             │
+└──────────────┘                          │  generate_report (gated)    │
+                                          └─────────────────────────────┘
+```
+
+### 1. Start the MCP server
+
+```bash
+export GITHUB_TOKEN="ghp_..."   # only needed for private repos / history
+pr-context mcp-server --port 8000
+```
+
+Lists the five analyzers at `http://127.0.0.1:8000/mcp`. Verify it from a second
+terminal:
+
+```bash
+npx @modelcontextprotocol/inspector   # or any MCP client pointed at that URL
+```
+
+### 2. Register the connector in TrueForge
+
+Launch TrueForge (`npx @truefoundry/trueforge`) and either:
+
+- **Settings → Connectors → Add MCP Server** → url `http://127.0.0.1:8000/mcp`, or
+- start it with this repo's catalog so the server appears as a preset
+  (`trueforge/mcp-catalog.yaml`):
+
+```bash
+MCP_CATALOG_PATH=$PWD/trueforge/mcp-catalog.yaml npx @truefoundry/trueforge
+```
+
+### 3. Create the agent
+
+`agent.json` in this repo is a ready-made TrueForge agent (model, instructions,
+MCP server, skill, sandbox, approval policy). It attaches `pr-context`, requires
+human approval for `generate_report` (also annotated `destructive` in the MCP
+server, so TrueForge's default `["@write", "@destructive"]` gate pauses for it),
+and enables the sandbox + sub-agents. Load it, then ask: *"Analyze this PR:
+https://github.com/owner/repo/pull/123"*.
+
+Everything the harness provides — the loop, the tool calls, the approval pause,
+session persistence — is TrueForge's; this project supplies the tools it reaches.
 
 ## Providers
 
@@ -107,6 +167,9 @@ pr-context chat
 
 # Interactive chat (Groq free tier)
 pr-context chat --provider groq
+
+# Run the analyzers as an MCP server (reachable by TrueForge / MCP clients)
+pr-context mcp-server --port 8000
 
 # Manage config and analysis history
 pr-context config set github-token ghp_xxx
