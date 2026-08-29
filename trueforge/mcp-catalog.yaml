@@ -1,7 +1,9 @@
 # Redline — custom MCP catalog entry for TrueForge.
 #
-# Start the Redline MCP server first:
-#   redline mcp-server --host 0.0.0.0 --port 8000
+# Start the Redline MCP server first (loopback by default — the server is
+# unauthenticated and carries GITHUB_TOKEN, so do not bind --host to a public
+# interface while a token is set):
+#   redline mcp-server --port 8000
 #
 # Then point TrueForge at this catalog so the server shows up under
 # Settings -> Connectors:

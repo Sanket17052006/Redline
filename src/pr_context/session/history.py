@@ -8,13 +8,19 @@ from typing import Any
 
 import platformdirs
 
+from pr_context.utils.paths import migrate_legacy_app_data
+
 
 class SessionManager:
     """Save, load, list, and delete chat sessions on disk."""
 
     def __init__(self) -> None:
         self.session_dir = Path(platformdirs.user_data_dir("redline")) / "sessions"
+        legacy_session_dir = (
+            Path(platformdirs.user_data_dir("pr-context-agent")) / "sessions"
+        )
         self.session_dir.mkdir(parents=True, exist_ok=True)
+        migrate_legacy_app_data(self.session_dir, legacy_session_dir)
 
     def _path(self, session_id: str) -> Path:
         safe = re.sub(r"[^\w\-]", "_", session_id)

@@ -11,7 +11,7 @@ Or via the CLI: ``redline mcp-server``
 from __future__ import annotations
 
 import os
-from typing import Any
+from typing import Any, Literal
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
@@ -19,7 +19,7 @@ from mcp.types import ToolAnnotations
 from .llm.tools import execute_tool
 
 SERVER_NAME = "redline"
-DEFAULT_HOST = "0.0.0.0"
+DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
 
 READ_ONLY = ToolAnnotations(
@@ -36,7 +36,9 @@ mcp = FastMCP(
         "URL (https://github.com/owner/repo/pull/N). Analysis covers code quality, "
         "blast radius, and historical change patterns, and returns a JSON string. "
         "Generate a report to write Markdown/HTML/JSON to disk. Set the GITHUB_TOKEN "
-        "environment variable on the server for private repos and historical analysis."
+        "environment variable on the server for private repos and historical analysis. "
+        "The server is unauthenticated and prefers the loopback interface, so it must "
+        "not be exposed on a public/remote interface while it holds GITHUB_TOKEN."
     ),
     host=DEFAULT_HOST,
     port=DEFAULT_PORT,
@@ -80,9 +82,32 @@ def generate_report(pr_url: str, format: str = "markdown", output_dir: str = "."
     )
 
 
+def serve(
+    host: str = DEFAULT_HOST,
+    port: int = DEFAULT_PORT,
+    transport: Literal["stdio", "sse", "streamable-http"] = "streamable-http",
+) -> None:
+    """Run the MCP server over streamable HTTP (the transport TrueForge uses).
+
+    Binds to loopback by default: the server is unauthenticated and every
+    request may inherit the server's GITHUB_TOKEN, so it must not be exposed
+    on a public interface while that token is set.
+    """
+    mcp.settings.host = host
+    mcp.settings.port = port
+    expose = host not in ("127.0.0.1", "localhost", "::1")
+    if expose and os.environ.get("GITHUB_TOKEN"):
+        raise SystemExit(
+            "Refusing to bind the unauthenticated MCP server to a non-loopback "
+            "interface while GITHUB_TOKEN is set. Run without the token or use a "
+            "loopback host (default 127.0.0.1)."
+        )
+    mcp.run(transport=transport)
+
+
 def main() -> None:
-    """Run the MCP server over streamable HTTP (the transport TrueForge uses)."""
-    mcp.run(transport="streamable-http")
+    """CLI entry point: MCP server with the loopback-safe defaults."""
+    serve()
 
 
 if __name__ == "__main__":

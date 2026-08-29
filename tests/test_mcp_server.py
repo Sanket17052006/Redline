@@ -129,7 +129,7 @@ class TestMcpServer:
         assert WRITE.destructiveHint is True
 
     def test_default_settings(self):
-        assert mcp_server.DEFAULT_HOST == "0.0.0.0"
+        assert mcp_server.DEFAULT_HOST == "127.0.0.1"
         assert mcp_server.DEFAULT_PORT == 8000
         assert mcp.settings.streamable_http_path == "/mcp"
 
@@ -151,4 +151,45 @@ class TestGenerateReportPathing:
             )
         )
         assert result["status"] == "success"
+        assert result["file"] == "reports/report.md"
         assert (tmp_path / "reports" / "report.md").exists()
+
+    def test_default_output_dir_reports_relative_path(self, mock_analyzers, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        result = json.loads(
+            execute_tool("generate_report", {"pr_url": VALID_URL}, token="t")
+        )
+        assert result["file"] == "report.md"
+        assert (tmp_path / "report.md").exists()
+
+    def test_rejects_symlink_escaping_output_dir(self, mock_analyzers, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        outside = tmp_path.parent / "prcontext-symlink-origin"
+        outside.mkdir(exist_ok=True)
+        (tmp_path / "escape").symlink_to(outside, target_is_directory=True)
+        with pytest.raises(ValueError):
+            execute_tool(
+                "generate_report",
+                {"pr_url": VALID_URL, "output_dir": "escape"},
+                token="t",
+            )
+
+
+class TestServe:
+    def test_refuses_public_interface_with_token(self, monkeypatch):
+        monkeypatch.setenv("GITHUB_TOKEN", "secret")
+        monkeypatch.setattr(mcp_server.mcp, "run", lambda **kw: None)
+        with pytest.raises(SystemExit):
+            mcp_server.serve(host="0.0.0.0")
+
+    def test_allows_public_interface_without_token(self, monkeypatch):
+        monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+        calls = []
+        monkeypatch.setattr(mcp_server.mcp, "run", lambda **kw: calls.append(kw))
+        mcp_server.serve(host="0.0.0.0")
+        assert calls == [{"transport": "streamable-http"}]
+
+    def test_loopback_allowed_even_with_token(self, monkeypatch):
+        monkeypatch.setenv("GITHUB_TOKEN", "secret")
+        monkeypatch.setattr(mcp_server.mcp, "run", lambda **kw: None)
+        mcp_server.serve(host="127.0.0.1")

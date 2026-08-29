@@ -1,7 +1,6 @@
 """Tool definitions for LLM to call."""
 
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any
@@ -99,11 +98,18 @@ TOOLS = [
 
 
 def report_output_dir(output_dir: str) -> Path:
-    """Resolve and validate a report output directory (rejects traversal/absolute)."""
+    """Resolve and validate a report output directory.
+
+    Rejects absolute paths, ``..`` traversal, and paths that escape the current
+    working directory (including via symlinks).
+    """
     path = Path(output_dir or ".")
     if path.is_absolute() or ".." in path.parts:
         raise ValueError("output_dir must be a relative path without '..'")
     path.mkdir(parents=True, exist_ok=True)
+    root = Path.cwd().resolve()
+    if not path.resolve().is_relative_to(root):
+        raise ValueError("output_dir must stay inside the working directory")
     return path
 
 
@@ -267,13 +273,17 @@ def execute_tool(
         output_dir = report_output_dir(tool_input.get("output_dir", "."))
 
         if fmt == "markdown":
-            report_gen.generate_markdown(results, os.path.join(str(output_dir), "report.md"))
-            return json.dumps({"status": "success", "file": "report.md", "format": "markdown"})
+            report_name = "report.md"
+            report_gen.generate_markdown(results, str(output_dir / report_name))
         elif fmt == "html":
-            report_gen.generate_html(results, os.path.join(str(output_dir), "report.html"))
-            return json.dumps({"status": "success", "file": "report.html", "format": "html"})
-        elif fmt == "json":
-            report_gen.generate_json(results, os.path.join(str(output_dir), "report.json"))
-            return json.dumps({"status": "success", "file": "report.json", "format": "json"})
+            report_name = "report.html"
+            report_gen.generate_html(results, str(output_dir / report_name))
+        else:
+            report_name = "report.json"
+            report_gen.generate_json(results, str(output_dir / report_name))
+        rel_path = str(output_dir / report_name)
+        return json.dumps(
+            {"status": "success", "file": rel_path, "format": fmt}
+        )
 
     return json.dumps({"error": f"Unknown tool: {tool_name}"})

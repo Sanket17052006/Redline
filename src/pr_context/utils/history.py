@@ -6,6 +6,8 @@ from pathlib import Path
 
 import platformdirs
 
+from .paths import migrate_legacy_app_data
+
 
 class HistoryManager:
     """Manage analysis history."""
@@ -14,6 +16,10 @@ class HistoryManager:
         self.config_dir = Path(platformdirs.user_config_dir("redline"))
         self.history_file = self.config_dir / "history.json"
         self._ensure_dir()
+        migrate_legacy_app_data(
+            self.config_dir,
+            Path(platformdirs.user_config_dir("pr-context-agent")),
+        )
 
     def _ensure_dir(self):
         """Ensure config directory exists."""
