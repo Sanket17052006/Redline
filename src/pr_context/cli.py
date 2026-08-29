@@ -620,10 +620,6 @@ def mcp_server(host: str, port: int) -> None:
     """Run the PR analyzers as MCP tools (used by TrueForge and MCP clients)."""
     from .mcp_server import serve
 
-    console.print(
-        f"[green]Redline MCP server listening on http://{host}:{port}/mcp "
-        "(streamable HTTP)[/green]"
-    )
     serve(host, port)
 
 

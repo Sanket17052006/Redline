@@ -20,6 +20,18 @@ class TestMigrateLegacyAppData:
         assert legacy.exists()
         assert migrate_legacy_app_data(new, legacy) is False
 
+    def test_overwrites_stale_staging(self, tmp_path):
+        legacy = tmp_path / "legacy"
+        new = tmp_path / "new"
+        legacy.mkdir()
+        (legacy / "config.json").write_text('{"repo": "x"}')
+        (tmp_path / ".new.migrating-999").mkdir()
+        (tmp_path / ".new.migrating-999" / "junk").write_text("junk")
+
+        assert migrate_legacy_app_data(new, legacy) is True
+        assert (new / "config.json").read_text() == '{"repo": "x"}'
+        assert not (tmp_path / ".new.migrating-999").exists()
+
     def test_skips_when_new_dir_has_data(self, tmp_path):
         legacy = tmp_path / "legacy"
         new = tmp_path / "new"

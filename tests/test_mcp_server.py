@@ -174,6 +174,33 @@ class TestGenerateReportPathing:
                 token="t",
             )
 
+    def test_validates_before_creating_through_symlinked_ancestor(
+        self, mock_analyzers, tmp_path, monkeypatch
+    ):
+        monkeypatch.chdir(tmp_path)
+        outside = tmp_path.parent / "prcontext-symlink-origin"
+        outside.mkdir(exist_ok=True)
+        (tmp_path / "escape").symlink_to(outside, target_is_directory=True)
+        with pytest.raises(ValueError):
+            execute_tool(
+                "generate_report",
+                {"pr_url": VALID_URL, "output_dir": "escape/created-later"},
+                token="t",
+            )
+        assert not (outside / "created-later").exists()
+
+    def test_rejects_unsupported_report_format(self, mock_analyzers, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        result = json.loads(
+            execute_tool(
+                "generate_report",
+                {"pr_url": VALID_URL, "format": "pdf"},
+                token="t",
+            )
+        )
+        assert result == {"error": "Unsupported format: pdf"}
+        assert not (tmp_path / "report.json").exists()
+
 
 class TestServe:
     def test_refuses_public_interface_with_token(self, monkeypatch):
@@ -191,5 +218,21 @@ class TestServe:
 
     def test_loopback_allowed_even_with_token(self, monkeypatch):
         monkeypatch.setenv("GITHUB_TOKEN", "secret")
-        monkeypatch.setattr(mcp_server.mcp, "run", lambda **kw: None)
+        calls = []
+        monkeypatch.setattr(mcp_server.mcp, "run", lambda **kw: calls.append(kw))
         mcp_server.serve(host="127.0.0.1")
+        assert calls == [{"transport": "streamable-http"}]
+
+    def test_no_success_log_when_bind_refused(self, monkeypatch, capsys):
+        monkeypatch.setenv("GITHUB_TOKEN", "secret")
+        monkeypatch.setattr(mcp_server.mcp, "run", lambda **kw: None)
+        with pytest.raises(SystemExit):
+            mcp_server.serve(host="0.0.0.0")
+        assert "Starting Redline" not in capsys.readouterr().out
+
+    def test_start_message_fires_after_guard(self, monkeypatch, capsys):
+        monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+        monkeypatch.setattr(mcp_server.mcp, "run", lambda **kw: None)
+        mcp_server.serve(host="127.0.0.1", port=8123)
+        out = capsys.readouterr().out
+        assert "Starting Redline MCP server on http://127.0.0.1:8123/mcp" in out

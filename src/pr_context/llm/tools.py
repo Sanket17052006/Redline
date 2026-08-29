@@ -101,14 +101,22 @@ def report_output_dir(output_dir: str) -> Path:
     """Resolve and validate a report output directory.
 
     Rejects absolute paths, ``..`` traversal, and paths that escape the current
-    working directory (including via symlinks).
+    working directory (including via symlinks). The containment check runs
+    before any directory is created, so a symlinked ancestor cannot cause files
+    to be made outside the working tree.
     """
     path = Path(output_dir or ".")
     if path.is_absolute() or ".." in path.parts:
         raise ValueError("output_dir must be a relative path without '..'")
-    path.mkdir(parents=True, exist_ok=True)
     root = Path.cwd().resolve()
-    if not path.resolve().is_relative_to(root):
+    candidate = root / path
+    probe = candidate
+    while not probe.exists() and probe != root:
+        probe = probe.parent
+    if not probe.resolve().is_relative_to(root):
+        raise ValueError("output_dir must stay inside the working directory")
+    candidate.mkdir(parents=True, exist_ok=True)
+    if not candidate.resolve().is_relative_to(root):
         raise ValueError("output_dir must stay inside the working directory")
     return path
 
@@ -269,17 +277,21 @@ def execute_tool(
         }
 
         fmt = tool_input.get("format", "markdown")
+        if fmt not in ("markdown", "html", "json"):
+            return json.dumps({"error": f"Unsupported format: {fmt}"})
         report_gen = ReportGenerator()
         output_dir = report_output_dir(tool_input.get("output_dir", "."))
-
+        report_names = {
+            "markdown": "report.md",
+            "html": "report.html",
+            "json": "report.json",
+        }
+        report_name = report_names[fmt]
         if fmt == "markdown":
-            report_name = "report.md"
             report_gen.generate_markdown(results, str(output_dir / report_name))
         elif fmt == "html":
-            report_name = "report.html"
             report_gen.generate_html(results, str(output_dir / report_name))
         else:
-            report_name = "report.json"
             report_gen.generate_json(results, str(output_dir / report_name))
         rel_path = str(output_dir / report_name)
         return json.dumps(

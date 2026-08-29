@@ -15,6 +15,7 @@ from typing import Any, Literal
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
+from rich.console import Console
 
 from .llm.tools import execute_tool
 
@@ -102,6 +103,10 @@ def serve(
             "interface while GITHUB_TOKEN is set. Run without the token or use a "
             "loopback host (default 127.0.0.1)."
         )
+    Console().print(
+        f"Starting Redline MCP server on http://{host}:{port}/mcp "
+        "(streamable HTTP) - press Ctrl-C to stop."
+    )
     mcp.run(transport=transport)
 
 
