@@ -5,14 +5,20 @@ from pathlib import Path
 
 import platformdirs
 
+from .paths import migrate_legacy_app_data
+
 
 class ConfigManager:
     """Manage configuration files."""
 
     def __init__(self):
-        self.config_dir = Path(platformdirs.user_config_dir("pr-context-agent"))
+        self.config_dir = Path(platformdirs.user_config_dir("redline"))
         self.config_file = self.config_dir / "config.json"
         self._ensure_dir()
+        migrate_legacy_app_data(
+            self.config_dir,
+            Path(platformdirs.user_config_dir("pr-context-agent")),
+        )
 
     def _ensure_dir(self):
         """Ensure config directory exists."""

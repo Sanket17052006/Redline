@@ -413,7 +413,7 @@ def generate_recommendations(code_quality: dict, blast_radius: dict, historical:
 @click.option("-t", "--token", envvar="GITHUB_TOKEN", help="GitHub token")
 @click.pass_context
 def cli(ctx: click.Context, token: str) -> None:
-    """PR Context Agent - Interactive PR analysis with rich TUI."""
+    """Redline - Interactive PR analysis with rich TUI."""
     ctx.ensure_object(dict)
     ctx.obj["token"] = token
 
@@ -557,7 +557,7 @@ def chat(provider: str, model: str | None, session: str | None,
         sessions = SessionManager().list_sessions()
         if not sessions:
             console.print(
-                "[yellow]No saved sessions yet. Run `pr-context chat` to start one.[/yellow]"
+                "[yellow]No saved sessions yet. Run `redline chat` to start one.[/yellow]"
             )
             return
 
@@ -576,7 +576,7 @@ def chat(provider: str, model: str | None, session: str | None,
                 s.get("last_prompt", ""),
             )
         console.print(table)
-        console.print("\n[dim]Resume one with: pr-context chat --session <id>[/dim]")
+        console.print("\n[dim]Resume one with: redline chat --session <id>[/dim]")
         return
 
     provider = (provider or "anthropic").lower()
@@ -609,6 +609,18 @@ def chat(provider: str, model: str | None, session: str | None,
         workspace_id=workspace_id, provider=provider,
     )
     chat_session.run()
+
+
+@cli.command("mcp-server")
+@click.option("--host", default="127.0.0.1", show_default=True,
+              help="Interface to bind the MCP server to")
+@click.option("--port", default=8000, show_default=True, type=int,
+              help="Port to bind the MCP server to")
+def mcp_server(host: str, port: int) -> None:
+    """Run the PR analyzers as MCP tools (used by TrueForge and MCP clients)."""
+    from .mcp_server import serve
+
+    serve(host, port)
 
 
 def main() -> None:

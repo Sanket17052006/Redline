@@ -2,6 +2,7 @@
 
 import json
 import re
+from pathlib import Path
 from typing import Any
 
 from rich.console import Console
@@ -67,7 +68,10 @@ TOOLS = [
     },
     {
         "name": "generate_report",
-        "description": "Generate a report in markdown, HTML, or JSON format.",
+        "description": (
+            "Generate a report in markdown, HTML, or JSON format. Writes a file on "
+            "disk, so some harnesses gate it behind human approval."
+        ),
         "input_schema": {
             "type": "object",
             "properties": {
@@ -80,11 +84,41 @@ TOOLS = [
                     "enum": ["markdown", "html", "json"],
                     "description": "Report format (default: markdown)",
                 },
+                "output_dir": {
+                    "type": "string",
+                    "description": (
+                        "Directory to write the report into (default: current directory)"
+                    ),
+                },
             },
             "required": ["pr_url"],
         },
     },
 ]
+
+
+def report_output_dir(output_dir: str) -> Path:
+    """Resolve and validate a report output directory.
+
+    Rejects absolute paths, ``..`` traversal, and paths that escape the current
+    working directory (including via symlinks). The containment check runs
+    before any directory is created, so a symlinked ancestor cannot cause files
+    to be made outside the working tree.
+    """
+    path = Path(output_dir or ".")
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError("output_dir must be a relative path without '..'")
+    root = Path.cwd().resolve()
+    candidate = root / path
+    probe = candidate
+    while not probe.exists() and probe != root:
+        probe = probe.parent
+    if not probe.resolve().is_relative_to(root):
+        raise ValueError("output_dir must stay inside the working directory")
+    candidate.mkdir(parents=True, exist_ok=True)
+    if not candidate.resolve().is_relative_to(root):
+        raise ValueError("output_dir must stay inside the working directory")
+    return path
 
 
 def parse_pr_url(pr_url: str) -> tuple[str, str, int] | None:
@@ -243,16 +277,25 @@ def execute_tool(
         }
 
         fmt = tool_input.get("format", "markdown")
+        if fmt not in ("markdown", "html", "json"):
+            return json.dumps({"error": f"Unsupported format: {fmt}"})
         report_gen = ReportGenerator()
-
+        output_dir = report_output_dir(tool_input.get("output_dir", "."))
+        report_names = {
+            "markdown": "report.md",
+            "html": "report.html",
+            "json": "report.json",
+        }
+        report_name = report_names[fmt]
         if fmt == "markdown":
-            report_gen.generate_markdown(results, "report.md")
-            return json.dumps({"status": "success", "file": "report.md", "format": "markdown"})
+            report_gen.generate_markdown(results, str(output_dir / report_name))
         elif fmt == "html":
-            report_gen.generate_html(results, "report.html")
-            return json.dumps({"status": "success", "file": "report.html", "format": "html"})
-        elif fmt == "json":
-            report_gen.generate_json(results, "report.json")
-            return json.dumps({"status": "success", "file": "report.json", "format": "json"})
+            report_gen.generate_html(results, str(output_dir / report_name))
+        else:
+            report_gen.generate_json(results, str(output_dir / report_name))
+        rel_path = str(output_dir / report_name)
+        return json.dumps(
+            {"status": "success", "file": rel_path, "format": fmt}
+        )
 
     return json.dumps({"error": f"Unknown tool: {tool_name}"})

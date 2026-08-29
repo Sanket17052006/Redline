@@ -1,4 +1,4 @@
-"""LLM integration for PR Context Agent."""
+"""LLM integration for Redline."""
 
 from .base import BaseClient
 from .client import DEFAULT_MODEL as ANTHROPIC_DEFAULT_MODEL

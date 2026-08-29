@@ -1,4 +1,4 @@
-"""Session management for PR Context Agent."""
+"""Session management for Redline."""
 
 from .chat import ChatSession
 from .history import SessionManager
