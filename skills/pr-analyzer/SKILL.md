@@ -36,18 +36,28 @@ You are a PR analysis agent. When given a GitHub PR URL, you will:
 
 ## Tool Usage
 
-### GitHub MCP Server
+### pr-context MCP server (attached connector)
 
-Use the GitHub MCP server to:
-- Fetch PR details: `GET /repos/{owner}/{repo}/pulls/{pull_number}`
-- List PR files: `GET /repos/{owner}/{repo}/pulls/{pull_number}/files`
-- Get commit history: `GET /repos/{owner}/{repo}/commits`
-- Search code: `GET /search/code`
+Use the `pr-context` MCP tools — they run the real analysis. Each takes the
+full PR URL (`https://github.com/{owner}/{repo}/pull/{number}`) and returns
+JSON:
+
+- `analyze_pr` — end-to-end analysis: code quality, blast radius, historical
+  patterns, risk score, and recommendations.
+- `get_code_quality` — complexity, code smells, potential bugs, per-file issues.
+- `get_blast_radius` — affected files, direct/transitive dependencies, packages.
+- `get_historical` — change frequency, past bugs, main contributors.
+- `generate_report` — writes a Markdown/HTML/JSON report to disk; this tool is
+  **gated** and pauses for human approval before it runs.
+
+Follow a 1 → 2 → 3 → 4 order for a full review, or call a single tool to answer
+a specific question. Use `generate_report` last, only when the user asks for a
+file.
 
 ### Sandbox
 
-Use the sandbox to:
-- Run static analysis tools
+Use the harness sandbox to:
+- Run static analysis helpers and one-off inspection snippets
 - Generate visualizations
 - Create reports
 
