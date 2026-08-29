@@ -1,4 +1,4 @@
-# PR Context Agent
+# Redline
 
 An opencode-style **interactive PR analysis agent** for the terminal. Chat in
 plain English about any GitHub pull request and get code-quality, blast-radius,
@@ -40,16 +40,16 @@ with the **free Groq API tier** — no paid Anthropic credits needed.
 
 ```bash
 # 1. Install from source
-cd pr-context-agent
+cd redline
 pip install -e ".[dev]"
 
 # 2a. Groq (free) — recommended, no billing
 export GROQ_API_KEY="gsk_..."        # get one: https://console.groq.com/keys
-pr-context chat --provider groq
+redline chat --provider groq
 
 # 2b. Or Anthropic
 export ANTHROPIC_API_KEY="sk-ant-..."   # https://console.anthropic.com/
-pr-context chat
+redline chat
 ```
 
 Then try:
@@ -67,7 +67,7 @@ private repos / higher GitHub rate limits (anonymous is capped at 60 req/hr).
 
 ## Running on TrueForge (the Agent Harness)
 
-PR Context Agent exposes its analyzers as an **MCP server**, so any MCP-compatible
+Redline exposes its analyzers as an **MCP server**, so any MCP-compatible
 agent harness — including [TrueForge](https://trueforge.dev), the harness this
 project is built for — can drive them. The harness runs the agent loop, reaches
 the tools over MCP, sandboxes code execution, and pauses for human approval
@@ -75,7 +75,7 @@ before `generate_report` writes a file.
 
 ```
 ┌──────────────┐  MCP (streamable HTTP)   ┌─────────────────────────────┐
-│  TrueForge   │ ───────────────────────▶ │  pr-context mcp-server      │
+│  TrueForge   │ ───────────────────────▶ │  redline mcp-server      │
 │  agent loop  │  list_tools / call_tool  │  analyze_pr                 │
 │ approval     │ ◀─────────────────────── │  get_code_quality           │
 │ sandbox      │                          │  get_blast_radius           │
@@ -88,7 +88,7 @@ before `generate_report` writes a file.
 
 ```bash
 export GITHUB_TOKEN="ghp_..."   # only needed for private repos / history
-pr-context mcp-server --port 8000
+redline mcp-server --port 8000
 ```
 
 Lists the five analyzers at `http://127.0.0.1:8000/mcp`. Verify it from a second
@@ -113,7 +113,7 @@ MCP_CATALOG_PATH=$PWD/trueforge/mcp-catalog.yaml npx @truefoundry/trueforge
 ### 3. Create the agent
 
 `agent.json` in this repo is a ready-made TrueForge agent (model, instructions,
-MCP server, skill, sandbox, approval policy). It attaches `pr-context`, requires
+MCP server, skill, sandbox, approval policy). It attaches `redline`, requires
 human approval for `generate_report` (also annotated `destructive` in the MCP
 server, so TrueForge's default `["@write", "@destructive"]` gate pauses for it),
 and enables the sandbox + sub-agents. Load it, then ask: *"Analyze this PR:
@@ -126,8 +126,8 @@ session persistence — is TrueForge's; this project supplies the tools it reach
 
 | Provider | Command | Default model | Cost |
 | --- | --- | --- | --- |
-| **Groq** | `pr-context chat --provider groq` | `openai/gpt-oss-120b` | **Free tier** |
-| **Anthropic** | `pr-context chat` | `claude-sonnet-4-6` | Paid (usage-based) |
+| **Groq** | `redline chat --provider groq` | `openai/gpt-oss-120b` | **Free tier** |
+| **Anthropic** | `redline chat` | `claude-sonnet-4-6` | Paid (usage-based) |
 
 - **Groq**: create a free key at https://console.groq.com/keys and set
   `GROQ_API_KEY`. Models are served from fast open-source checkpoints.
@@ -142,40 +142,40 @@ session persistence — is TrueForge's; this project supplies the tools it reach
 Override the model with `--model`:
 
 ```bash
-pr-context chat --provider groq --model llama3-70b-8192
-pr-context chat --model claude-opus-4-8
+redline chat --provider groq --model llama3-70b-8192
+redline chat --model claude-opus-4-8
 ```
 
 ### Resuming sessions
 
 ```bash
-pr-context chat --list-sessions     # list saved sessions
-pr-context chat --session sess-abc  # resume a session
+redline chat --list-sessions     # list saved sessions
+redline chat --session sess-abc  # resume a session
 ```
 
 ## CLI Reference
 
 ```bash
 # Full analysis with rich TUI (public repos work without a token)
-pr-context analyze https://github.com/internetarchive/openlibrary/pull/12727
+redline analyze https://github.com/internetarchive/openlibrary/pull/12727
 
 # Skip the interactive output menu
-pr-context analyze <pr_url> --no-interactive
+redline analyze <pr_url> --no-interactive
 
 # Interactive chat (Anthropic)
-pr-context chat
+redline chat
 
 # Interactive chat (Groq free tier)
-pr-context chat --provider groq
+redline chat --provider groq
 
 # Run the analyzers as an MCP server (reachable by TrueForge / MCP clients)
-pr-context mcp-server --port 8000
+redline mcp-server --port 8000
 
 # Manage config and analysis history
-pr-context config set github-token ghp_xxx
-pr-context config list
-pr-context history list
-pr-context history clear
+redline config set github-token ghp_xxx
+redline config list
+redline history list
+redline history clear
 ```
 
 ## Reports & Diagrams
@@ -207,7 +207,7 @@ You: Analyze this PR: https://github.com/internetarchive/openlibrary/pull/12727
   Calling tool: analyze_pr...
 
 ╭──────────────────────────────────────────────────────────────╮
-│  PR Context Agent                                            │
+│  Redline                                            │
 │                                                              │
 │  ## Analysis Complete                                        │
 │                                                              │
@@ -281,7 +281,7 @@ src/pr_context/
 | `Error: Anthropic API key required` | `export ANTHROPIC_API_KEY="sk-ant-..."` |
 | Anthropic `anthropic-workspace-id is required` | Your key is identity-linked; set `ANTHROPIC_WORKSPACE_ID`, or create a "Not linked" workspace key |
 | GitHub 404 / rate limits | Set `GITHUB_TOKEN` (anonymous is capped at 60 req/hr) |
-| `No saved session 'x' found` | Wrong id — check `pr-context chat --list-sessions` |
+| `No saved session 'x' found` | Wrong id — check `redline chat --list-sessions` |
 
 ## License
 

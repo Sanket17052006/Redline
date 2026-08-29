@@ -1,4 +1,4 @@
-# PR Context Agent Skill
+# Redline Skill
 
 ## Overview
 
@@ -36,9 +36,9 @@ You are a PR analysis agent. When given a GitHub PR URL, you will:
 
 ## Tool Usage
 
-### pr-context MCP server (attached connector)
+### redline MCP server (attached connector)
 
-Use the `pr-context` MCP tools — they run the real analysis. Each takes the
+Use the `redline` MCP tools — they run the real analysis. Each takes the
 full PR URL (`https://github.com/{owner}/{repo}/pull/{number}`) and returns
 JSON:
 

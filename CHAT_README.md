@@ -1,4 +1,4 @@
-# PR Context Agent — Chat Mode
+# Redline — Chat Mode
 
 An opencode-style interactive assistant that helps developers understand any
 GitHub pull request through natural-language conversation, powered by Claude
@@ -14,7 +14,7 @@ export ANTHROPIC_API_KEY="your-anthropic-api-key"
 export GITHUB_TOKEN="your-github-token"
 
 # Start chatting
-pr-context chat
+redline chat
 ```
 
 Try these queries:
@@ -39,8 +39,8 @@ The chat is provider-agnostic — pick one with `--provider`:
 
 | Provider | Command | Key | Cost |
 | --- | --- | --- | --- |
-| **Groq** | `pr-context chat --provider groq` | `GROQ_API_KEY` (console.groq.com/keys) | **Free tier** |
-| **Anthropic** | `pr-context chat` | `ANTHROPIC_API_KEY` (console.anthropic.com) | Paid |
+| **Groq** | `redline chat --provider groq` | `GROQ_API_KEY` (console.groq.com/keys) | **Free tier** |
+| **Anthropic** | `redline chat` | `ANTHROPIC_API_KEY` (console.anthropic.com) | Paid |
 
 - **Groq is free** — great for running the demo without spending anything.
   Default model: `openai/gpt-oss-120b` (override with `--model`).
@@ -71,13 +71,13 @@ Every conversation is saved under a session id printed in the welcome banner.
 
 ```bash
 # List saved sessions (with the last prompt of each)
-pr-context chat --list-sessions
+redline chat --list-sessions
 
 # Resume a conversation
-pr-context chat --session sess-abc123
+redline chat --session sess-abc123
 
 # Start with a specific model
-pr-context chat --model claude-sonnet-4-6
+redline chat --model claude-sonnet-4-6
 ```
 
 ## How It Works
@@ -92,12 +92,12 @@ pr-context chat --model claude-sonnet-4-6
 ## Example Session
 
 ```
-$ pr-context chat
+$ redline chat
 
 ╭──────────────────────────────────────────────────────────────╮
 │  Welcome                                                     │
 │                                                              │
-│  PR Context Agent                                            │
+│  Redline                                            │
 │                                                              │
 │  Interactive PR analysis assistant.                          │
 │  Ask me anything about GitHub pull requests!                 │
@@ -118,7 +118,7 @@ You: Analyze this PR: https://github.com/internetarchive/openlibrary/pull/12727
   Calling tool: analyze_pr...
 
 ╭──────────────────────────────────────────────────────────────╮
-│  PR Context Agent                                            │
+│  Redline                                            │
 │                                                              │
 │  ## Analysis Complete                                        │
 │                                                              │
@@ -146,7 +146,7 @@ You: What's the blast radius?
 | --- | --- |
 | `Error: Anthropic API key required` | `export ANTHROPIC_API_KEY="..."` |
 | GitHub 404 / rate limits | Set `GITHUB_TOKEN` for private repos (anonymous is capped at 60 req/hr) |
-| `No saved session 'x' found` | The id is wrong — check `pr-context chat --list-sessions` |
+| `No saved session 'x' found` | The id is wrong — check `redline chat --list-sessions` |
 
 ## Scripting / Automation
 

@@ -73,7 +73,7 @@ class ChatSession:
                 if user_input.lower() in ["exit", "quit", "q"]:
                     self.sessions.save(self.session_id, self.llm.messages, provider=self.provider)
                     console.print("[dim]Goodbye! Session saved. To resume later: "
-                                  f"`pr-context chat --session {self.session_id}`[/dim]")
+                                  f"`redline chat --session {self.session_id}`[/dim]")
                     break
 
                 if user_input.lower() == "help":
@@ -95,7 +95,7 @@ class ChatSession:
                 console.print(
                     Panel(
                         Markdown(response),
-                        title="[bold green]PR Context Agent[/bold green]",
+                        title="[bold green]Redline[/bold green]",
                         border_style="green",
                     )
                 )
@@ -152,7 +152,7 @@ class ChatSession:
         console.print()
         console.print(
             Panel(
-                "[bold]PR Context Agent[/bold]\n\n"
+                "[bold]Redline[/bold]\n\n"
                 "Interactive PR analysis assistant.\n"
                 "Ask me anything about GitHub pull requests!\n\n"
                 f"{mode}\n\n"
@@ -176,8 +176,8 @@ class ChatSession:
                 "• [cyan]clear[/cyan] - Clear session\n"
                 "• [cyan]exit[/cyan] - Quit (session stays saved)\n\n"
                 "[dim]Resuming:[/dim]\n"
-                "• [cyan]pr-context chat --list-sessions[/cyan] - List saved sessions\n"
-                "• [cyan]pr-context chat --session {id}[/cyan] - Resume one\n\n"
+                "• [cyan]redline chat --list-sessions[/cyan] - List saved sessions\n"
+                "• [cyan]redline chat --session {id}[/cyan] - Resume one\n\n"
                 "[dim]Natural language examples:[/dim]\n"
                 "• 'Analyze this PR: https://github.com/owner/repo/pull/123'\n"
                 "• 'What's the code quality score?'\n"

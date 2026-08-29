@@ -13,7 +13,7 @@ class SessionManager:
     """Save, load, list, and delete chat sessions on disk."""
 
     def __init__(self) -> None:
-        self.session_dir = Path(platformdirs.user_data_dir("pr-context-agent")) / "sessions"
+        self.session_dir = Path(platformdirs.user_data_dir("redline")) / "sessions"
         self.session_dir.mkdir(parents=True, exist_ok=True)
 
     def _path(self, session_id: str) -> Path:

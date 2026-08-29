@@ -1,5 +1,5 @@
 {
-  "name": "pr-context-agent",
+  "name": "redline",
   "version": "1",
   "manifest": {
     "model": {
@@ -9,10 +9,10 @@
         "temperature": 0.3
       }
     },
-    "instructions": "You are a PR analysis agent. When given a GitHub PR URL, analyze the code quality, blast radius, and historical patterns to provide comprehensive context for reviewers. Use the pr-context MCP tools; each returns JSON. Highlight the risk level and actionable recommendations, and never guess a PR URL - ask the user if it is missing. Generating a report writes a file to disk and will pause for human approval.",
+    "instructions": "You are a PR analysis agent. When given a GitHub PR URL, analyze the code quality, blast radius, and historical patterns to provide comprehensive context for reviewers. Use the redline MCP tools; each returns JSON. Highlight the risk level and actionable recommendations, and never guess a PR URL - ask the user if it is missing. Generating a report writes a file to disk and will pause for human approval.",
     "mcp_servers": [
       {
-        "name": "pr-context",
+        "name": "redline",
         "enable_tools": ["@all"],
         "require_approval_for_tools": ["generate_report"],
         "preload": true

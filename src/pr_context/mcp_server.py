@@ -1,11 +1,11 @@
-"""MCP server exposing PR Context Agent analyzers to agent harnesses.
+"""MCP server exposing Redline's PR analyzers to agent harnesses.
 
 This is how TrueForge (or any MCP client) reaches the PR analyzers: start the
 server, register it as a remote MCP connector in the harness, and the harness's
 agent loop drives these tools instead of the bundled CLI.
 
 Run directly:  ``python -m pr_context.mcp_server``
-Or via the CLI: ``pr-context mcp-server``
+Or via the CLI: ``redline mcp-server``
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from mcp.types import ToolAnnotations
 
 from .llm.tools import execute_tool
 
-SERVER_NAME = "pr-context"
+SERVER_NAME = "redline"
 DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = 8000
 
@@ -32,7 +32,7 @@ WRITE = ToolAnnotations(
 mcp = FastMCP(
     SERVER_NAME,
     instructions=(
-        "PR Context Agent: analyze GitHub pull requests. Each tool takes a full PR "
+        "Redline: analyze GitHub pull requests. Each tool takes a full PR "
         "URL (https://github.com/owner/repo/pull/N). Analysis covers code quality, "
         "blast radius, and historical change patterns, and returns a JSON string. "
         "Generate a report to write Markdown/HTML/JSON to disk. Set the GITHUB_TOKEN "

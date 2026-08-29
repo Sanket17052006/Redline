@@ -11,7 +11,7 @@ class HistoryManager:
     """Manage analysis history."""
 
     def __init__(self):
-        self.config_dir = Path(platformdirs.user_config_dir("pr-context-agent"))
+        self.config_dir = Path(platformdirs.user_config_dir("redline"))
         self.history_file = self.config_dir / "history.json"
         self._ensure_dir()
 
